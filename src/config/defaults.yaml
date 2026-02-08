@@ -1,0 +1,76 @@
+# Default configuration for Hudi Flink Table Clustering
+#
+# This file contains production-ready defaults that mirror the Hudi source.
+# Override values as needed for your environment.
+#
+# Reference: FlinkClusteringConfig.java in the Hudi repository
+
+# Required: path to the Hudi table on storage (HDFS, S3, local, etc.)
+path: "hdfs://namenode:8020/user/hudi/my_table"
+
+# Whether to schedule a new clustering plan before execution.
+# Set to true for the first run or when no pending plans exist.
+schedule: true
+
+# Parallelism of clustering tasks. -1 means auto (matches input group count).
+clustering_tasks: -1
+
+# Number of delta commits that trigger a new clustering plan.
+clustering_delta_commits: 4
+
+# Execution order for pending clustering plans: FIFO or LIFO.
+seq: "FIFO"
+
+# --- Plan Strategy ---
+
+# Strategy class that selects which file groups to cluster.
+# FlinkSizeBasedClusteringPlanStrategy: merges small files (default)
+# FlinkConsistentBucketClusteringPlanStrategy: for bucket-indexed tables
+plan_strategy_class: "org.apache.hudi.client.clustering.plan.strategy.FlinkSizeBasedClusteringPlanStrategy"
+
+# Target output file size in bytes (1 GB).
+target_file_max_bytes: 1073741824
+
+# Files smaller than this (MB) are candidates for clustering.
+small_file_limit_mb: 600
+
+# Skip this many of the most recent partitions.
+skip_from_latest_partitions: 0
+
+# Maximum number of clustering groups in a single plan.
+max_num_groups: 30
+
+# Number of partitions to scan when building the plan.
+target_partitions: 2
+
+# --- Sort Configuration ---
+
+# Columns to sort data by during clustering (comma-separated).
+# Leave empty to skip sorting. Sorting improves range query performance.
+# Example: "city,ts" for sorting by city then timestamp.
+sort_columns: ""
+
+# Memory allocated for sort operations (MB).
+sort_memory_mb: 128
+
+# --- Partition Filtering ---
+
+# Partition filter mode: NONE, RECENT_DAYS, SELECTED_PARTITIONS, DAY_ROLLING.
+partition_filter_mode: "NONE"
+
+# --- Cleaning ---
+
+# Retention policy after clustering replaces old files.
+clean_policy: "KEEP_LATEST_COMMITS"
+clean_retain_commits: 10
+clean_retain_hours: 24
+clean_retain_file_versions: 5
+clean_async_enabled: false
+
+# --- Service Mode ---
+
+# Run as a long-lived service that continuously clusters.
+service_mode: false
+
+# Minimum seconds between clustering runs in service mode.
+min_clustering_interval_seconds: 600
